@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>diabetes IA predictiva</title>
+    <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    >
+</head>
+<body>
+    <main class="container-fluid">
+        <div class="grid">
+            <form id="prediction_form">
+                <fieldset>
+                    <label for="sexo">
+                        <span>sexo:</span>
+                        <select name="sexo" required>
+                            <option value="">Selecciona</option>
+                            <option value="Masculino">hombre</option>
+                            <option value="Femenino">mujer</option>
+                        </select>
+                    </label>
+                    <label for="edad">
+                        <span>edad:</span>
+                        <input type="number" name="edad" required>
+                    </label>
+                    <label for="peso">
+                        <span>peso:</span>
+                        <input type="number" name="peso" required>
+                    </label>
+                    <label for="estatura">
+                        <span>estatura:</span>
+                        <input type="number" name="estatura" required>
+                    </label>
+                    <label for="ac_urico">
+                        <span>ácido úrico:</span>
+                        <input type="number" name="ac_urico" required>
+                    </label>
+                    <label for="albu">
+                        <span>albúmina:</span>
+                        <input type="number" name="albu" required>
+                    </label>
+                    <label for="col_hdl">
+                        <span>col_hdl:</span>
+                        <input type="number" name="col_hdl" required>
+                    </label>
+                    <label for="col_ldl">
+                        <span>col_ldl:</span>
+                        <input type="number" name="col_ldl" required>
+                    </label>
+                    <label for="colest">
+                        <span>colesterol total:</span>
+                        <input type="number" name="colest" required>
+                    </label>
+                    <label for="creat">
+                        <span>creatinina:</span>
+                        <input type="number" name="creat" required>
+                    </label>
+                    <label for="glu_suero">
+                        <span>glucosa en suero:</span>
+                        <input type="number" name="glu_suero" required>
+                    </label>
+                    <label for="insulina">
+                        <span>insulina:</span>
+                        <input type="number" name="insulina" required>
+                    </label>
+                    <label for="trig">
+                        <span>triglicéridos:</span>
+                        <input type="number" name="trig" required>
+                    </label>
+                    <label for="ponde_venosa">
+                        <span>presión arterial:</span>
+                        <input type="number" name="ponde_venosa" required>
+                    </label>
+                    <label for="estrato">
+                        <span>estrato:</span>
+                        <input type="number" name="estrato" required>
+                    </label>
+                    <label for="est_sel">
+                        <span>est_sel:</span>  
+                        <input type="number" name="est_sel" required>
+                    </label>
+                    <label for="imc">
+                        <span>índice de masa corporal:</span>
+                        <input type="number" name="imc" required>
+                    </label>
+                    <label for="homa_ir">
+                        <span>homa ir:</span>
+                        <input type="number" name="homa_ir" required>
+                    </label>
+                    <label for="sindrome_metabolico">
+                        <span>síndrome metabólico:</span>
+                        <input type="number" name="sindrome_metabolico" required>
+                    </label>
+                </fieldset>
+                <button type="submit">Enviar</button>
+            </form>
+            <div id="result"></div>
+        </div>
+    </main>
+    <script>
+        document.getElementById('prediction_form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const numericFields = ['edad','peso','estatura','ac_urico','albu','col_hdl','col_ldl','colest','creat','glu_suero','insulina','trig','ponde_venosa','estrato','est_sel','imc','homa_ir','sindrome_metabolico']
+            numericFields.forEach(field => {if (data[field]) data[field] = parseFloat(data[field]);});
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerText = 'Procesando...';
+            resultDiv.style.color = 'purple';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    resultDiv.innerText = `Predicción: ${result.prediction}`;
+                    resultDiv.style.color = 'green';
+                } else {
+                    resultDiv.innerText = `Error: ${result.error}`;
+                    resultDiv.style.color = 'red';
+                }
+                console.log('Response from server:', result);
+            } catch (error) {
+                resultDiv.innerText = `Error: ${error.message}`;
+                resultDiv.style.color = 'red';
+            }
+            
+        });
+    </script>
+</body>
+</html>
